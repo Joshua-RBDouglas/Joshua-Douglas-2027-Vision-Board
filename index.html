@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horizon 2027 — Executable Vision Board</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --ink: #14171c;
+      --muted: #5a6270;
+      --accent: #1f4e5f;
+      --border: #e3dfd6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .vision-card {
+      position: relative;
+      min-height: 270px;
+      padding: 22px;
+      border-radius: 18px;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: transform 0.18s ease;
+    }
+
+    .vision-card:hover { transform: translateY(-3px); }
+
+    .vision-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(15, 17, 21, 0.9) 0%,
+        rgba(15, 17, 21, 0.42) 55%,
+        rgba(15, 17, 21, 0.18) 100%
+      );
+      z-index: 0;
+    }
+
+    .vision-card > * { position: relative; z-index: 1; }
+
+    .card-degree  { background: #1d2d44, url("./images/degree.jpg") center/cover no-repeat; }
+    .card-acca    { background: #22333b, url("./images/acca.jpg") center/cover no-repeat; }
+    .card-gamedev { background: #2b1e2f, url("./images/gamedev.jpg") center/cover no-repeat; }
+    .card-kdp     { background: #3b2f2f, url("./images/kdp.jpg") center/cover no-repeat; }
+    .card-runway  { background: #1b4353, url("./images/runway.jpg") center/cover no-repeat; }
+
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin-bottom: 10px;
+    }
+
+    .vision-card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .vision-card p { margin: 0; font-size: 0.92rem; color: rgba(255, 255, 255, 0.9); }
+
+    .panel {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 21, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      color: var(--ink);
+      max-width: 580px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 24px;
+      max-height: 88vh;
+      overflow: auto;
+    }
+
+    .milestone {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .add-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    input {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 640px) {
+      .add-row { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .toolbar, .panel:last-of-type, button { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Horizon 2027</h1>
+        <p class="subtitle">An executable 2027 vision board connecting career milestones, creative shipping, and relocation readiness to Q1–Q4 execution.</p>
+      </div>
+      <div class="pill" id="readinessPill">2027 Readiness: 0%</div>
+    </header>
+
+    <div class="toolbar">
+      <button class="primary" id="openLetterBtn">Letter from Dec 2027</button>
+      <button id="printBtn">Print / Save PDF</button>
+      <button id="resetBtn">Reset Progress</button>
+    </div>
+
+    <main class="board" id="board"></main>
+
+    <section class="panel">
+      <h2 style="margin:0 0 6px;font-size:1.15rem;">Add a Custom 2027 Goal</h2>
+      <p style="margin:0;color:var(--muted);font-size:0.92rem;">Generates a four-quarter milestone checklist automatically.</p>
+      <form class="add-row" id="addGoalForm">
+        <input id="goalTitle" type="text" placeholder="Goal title (e.g., Audit Prep Sprint)" required />
+        <input id="goalFocus" type="text" placeholder="Focus / cadence (e.g., 6 hrs/week)" required />
+        <button class="primary" type="submit">Add Tile</button>
+      </form>
+    </section>
+
+    <section class="panel" id="letterPanel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <h2 style="margin:0;font-size:1.2rem;">Letter from December 2027</h2>
+        <button id="closeLetterBtn">Close</button>
+      </div>
+      <p id="letterBody" style="margin-top:12px;white-space:pre-line;"></p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+        <div>
+          <div id="modalTag" style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;"></div>
+          <h2 id="modalTitle" style="margin:4px 0 4px;"></h2>
+          <div id="modalMeta" style="font-size:0.9rem;color:var(--muted);"></div>
+        </div>
+        <button id="closeModalBtn">Close</button>
+      </div>
+      <div id="modalMilestones" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "horizon_2027_state_v1";
+
+    const DEFAULT_GOALS = [
+      {
+        id: "degree",
+        cssClass: "card-degree",
+        tag: "Academic Milestone",
+        title: "WIU Accounting Degree Completion",
+        summary: "Close out final coursework cleanly and lock graduation records.",
+        cadence: "10 hrs/week • Capstone & exams",
+        milestones: [
+          { q: "Q1", text: "Confirm final degree audit and graduation clearance", done: false },
+          { q: "Q2", text: "Complete core accounting & tax deliverables on schedule", done: false },
+          { q: "Q3", text: "Archive transcripts, syllabi, and work samples", done: false },
+          { q: "Q4", text: "Transition alumni credentials into grad/career packet", done: false }
+        ]
+      },
+      {
+        id: "acca",
+        cssClass: "card-acca",
+        tag: "Credentials & Practice",
+        title: "ACCA & Offshore Audit Track",
+        summary: "Build exam momentum and practical audit/reporting proof.",
+        cadence: "8 hrs/week • Mock & case drills",
+        milestones: [
+          { q: "Q1", text: "Verify exemptions and lock sitting schedule", done: false },
+          { q: "Q2", text: "Finish two timed practice exams with error log", done: false },
+          { q: "Q3", text: "Publish one financial statement/audit memo sample", done: false },
+          { q: "Q4", text: "Review pass outcomes and set 2028 paper targets", done: false }
+        ]
+      },
+      {
+        id: "gamedev",
+        cssClass: "card-gamedev",
+        tag: "Interactive Build",
+        title: "Kart Racing Game Launch",
+        summary: "Ship a tight, playable build with clean controls and save state.",
+        cadence: "6 hrs/week • Playtest & polish",
+        milestones: [
+          { q: "Q1", text: "Lock track surface readability and lap loop", done: false },
+          { q: "Q2", text: "Ship playable browser build to 15 testers", done: false },
+          { q: "Q3", text: "Fix top 3 frame-time and UX friction points", done: false },
+          { q: "Q4", text: "Release v1.0 showcase + post-mortem notes", done: false }
+        ]
+      },
+      {
+        id: "kdp",
+        cssClass: "card-kdp",
+        tag: "Publishing",
+        title: "Next KDP Book & Workbook",
+        summary: "Take an illustrated study guide from draft to print-ready proof.",
+        cadence: "5 hrs/week • Layout & QA",
+        milestones: [
+          { q: "Q1", text: "Finalize problem set, solutions, and trim specs", done: false },
+          { q: "Q2", text: "Complete interior layout and cover bleed check", done: false },
+          { q: "Q3", text: "Order and inspect physical proof copy", done: false },
+          { q: "Q4", text: "Publish listing and track reader feedback", done: false }
+        ]
+      },
+      {
+        id: "runway",
+        cssClass: "card-runway",
+        tag: "Resilience",
+        title: "Relocation Runway & Horizon",
+        summary: "Maintain a 6-month buffer and documented move checklist.",
+        cadence: "Weekly review • Budget & docs",
+        milestones: [
+          { q: "Q1", text: "Automate monthly reserve transfers and cap leaks", done: false },
+          { q: "Q2", text: "Hit 3-month cash runway milestone", done: false },
+          { q: "Q3", text: "Organize civil/work documents and housing shortlist", done: false },
+          { q: "Q4", text: "Reach 6-month runway target for 2028 transition", done: false }
+        ]
+      }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { goals: DEFAULT_GOALS };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function calcReadiness() {
+      const all = state.goals.flatMap(g => g.milestones);
+      if (!all.length) return 0;
+      return Math.round((all.filter(m => m.done).length / all.length) * 100);
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      state.goals.forEach((goal, idx) => {
+        const doneCount = goal.milestones.filter(m => m.done).length;
+        const card = document.createElement("article");
+        card.className = `vision-card ${goal.cssClass || "card-degree"}`;
+        card.innerHTML = `
+          <span class="tag">${goal.tag} • ${doneCount}/${goal.milestones.length}</span>
+          <h2>${escapeHtml(goal.title)}</h2>
+          <p>${escapeHtml(goal.summary)}</p>
+        `;
+        card.addEventListener("click", () => openModal(idx));
+        board.appendChild(card);
+      });
+      document.getElementById("readinessPill").textContent = `2027 Readiness: ${calcReadiness()}%`;
+    }
+
+    function openModal(goalIndex) {
+      const goal = state.goals[goalIndex];
+      document.getElementById("modalTag").textContent = goal.tag;
+      document.getElementById("modalTitle").textContent = goal.title;
+      document.getElementById("modalMeta").textContent = goal.cadence;
+
+      const list = document.getElementById("modalMilestones");
+      list.innerHTML = "";
+      goal.milestones.forEach((m, mIdx) => {
+        const row = document.createElement("label");
+        row.className = "milestone";
+        row.innerHTML = `
+          <input type="checkbox" ${m.done ? "checked" : ""} />
+          <div><strong>${m.q}:</strong> ${escapeHtml(m.text)}</div>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          state.goals[goalIndex].milestones[mIdx].done = e.target.checked;
+          saveState();
+          renderBoard();
+        });
+        list.appendChild(row);
+      });
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    });
+
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open");
+    });
+
+    document.getElementById("addGoalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("goalTitle").value.trim();
+      const focus = document.getElementById("goalFocus").value.trim();
+      if (!title || !focus) return;
+
+      state.goals.push({
+        id: "custom_" + Date.now(),
+        cssClass: "card-runway",
+        tag: "Custom Goal",
+        title,
+        summary: focus,
+        cadence: focus,
+        milestones: [
+          { q: "Q1", text: `Define baseline metrics for ${title}`, done: false },
+          { q: "Q2", text: `Ship first working milestone (${focus})`, done: false },
+          { q: "Q3", text: "Audit bottlenecks and tighten weekly system", done: false },
+          { q: "Q4", text: "Document final outcome and carry-over plan", done: false }
+        ]
+      });
+      saveState();
+      renderBoard();
+      e.target.reset();
+    });
+
+    document.getElementById("openLetterBtn").addEventListener("click", () => {
+      const pct = calcReadiness();
+      const titles = state.goals.map(g => g.title).join(", ");
+      document.getElementById("letterBody").textContent =
+        `Looking back from December 2027 (current board readiness: ${pct}%), what mattered most wasn't perfection in January—it was keeping a weekly cadence across ${titles}. ` +
+        `Every checked milestone turned a broad ambition into verifiable proof.`;
+      document.getElementById("letterPanel").style.display = "block";
+    });
+
+    document.getElementById("closeLetterBtn").addEventListener("click", () => {
+      document.getElementById("letterPanel").style.display = "none";
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { goals: DEFAULT_GOALS };
+      renderBoard();
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
